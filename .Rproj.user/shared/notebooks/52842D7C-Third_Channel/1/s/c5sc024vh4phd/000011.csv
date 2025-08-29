@@ -1,0 +1,1 @@
+"0","lines(data_c$V1_s, predict(model3), col=""red"", lwd=2)"

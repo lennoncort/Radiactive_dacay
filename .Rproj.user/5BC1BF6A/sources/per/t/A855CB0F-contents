@@ -1,0 +1,244 @@
+---
+title: "Third Channel"
+author: "Pablo Herrador"
+format: html
+editor: visual
+---
+
+```{r}
+library(tidyverse);
+library(here);
+library(tibble);
+library(ggplot2); 
+library(dplyr); 
+library(knitr); 
+library(ggdist);
+library(scales); 
+library(gridExtra); 
+library(sjPlot); 
+library(gtsummary);
+library(ggpubr);
+
+data <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Reports/Radiactive_Decay/Data/phys500.txt", header=FALSE)
+```
+
+```{r}
+ggscatter(data, 
+  x="V1", y = "V4", 
+  add = "loess", conf.int = TRUE)
+```
+
+```{r}
+data_c <- data[data$V1 <= 800000,]
+data_c$V1_s <- (data_c$V1 -5000)/1000
+data_c$interval <- (data_c$V1_s[4]-data_c$V1_s[3])
+data_c$V4_c <- data_c$V4/data_c$interval
+data_c$logV4_c <- log(data_c$V4_c)
+
+#Cleaning outliers######################
+interval_size2 <- 5
+data_c <- data_c %>%
+  mutate(interval2=floor(V1_s/interval_size2))
+filter_outliers2=function(df){
+  mean2 <- mean(df$V4_c)
+  sd2 <- sd(df$V4_c)
+  df_filtered2 <- df %>% filter(V4_c > (mean2-1*sd2))
+  return(df_filtered2)
+}
+data_c <- data_c %>%
+  group_by(interval2) %>%
+  group_modify(~ filter_outliers2(.x))
+########################################
+
+ggscatter(data_c, 
+  x="V1_s", y = "V4_c", 
+  add = "loess", conf.int = TRUE)
+
+# Linear Model
+lin_m3 <- lm(logV4_c ~ V1_s, data=data_c)
+summary(lin_m3)
+#extract coeffs
+coef(lin_m3)
+#graph
+plot(data_c$V1_s, data_c$logV4_c, main="linear fit log", xlab="time",ylab="log N(t)")
+abline(lin_m2, col="blue")
+```
+
+```{r}
+predictions <- predict(lin_m3)
+
+rmse <- sqrt(mean(data_c$V4_c-predictions)^2)
+
+print(paste("RMSE:", rmse))
+```
+
+### Multiple Lineal Regression
+
+```{r}
+break_point <- 35
+data_c <- data_c %>%
+  mutate(V1_s_after=ifelse(V1_s>break_point,V1_s-break_point,NA)) %>%
+  mutate(V1_s_before=ifelse(V1_s<break_point,V1_s,NA)) %>%
+  mutate(V4_c_after=ifelse(V1_s>break_point,V4_c,NA))
+lin_m_mod1 <- lm(logV4_c ~ V1_s_before, data=data_c)
+lin_m_mod2 <- lm(log(V4_c_after) ~ V1_s_after, data=data_c)
+
+summary(lin_m_mod1)
+summary(lin_m_mod2)
+
+
+
+plot(data_c$V1_s, data_c$logV4_c, main="Modelo de Regresión con Cambio de Pendiente", 
+     xlab="V1_s", ylab="log N(t)")
+
+
+x_vals <- seq(min(data_c$V1_s), max(data_c$V1_s), length.out=100)
+y_vals <- predict(lin_m_mod2, newdata=data.frame(V1_s=x_vals, V1_s_after=ifelse(x_vals > break_point, x_vals - break_point, NA)))
+y_vals2 <- predict(lin_m_mod1, newdata=data.frame(V1_s=x_vals, V1_s_before=ifelse(x_vals < break_point, x_vals, NA)))
+
+lines(x_vals, y_vals, col="blue", lwd = 2)
+lines(x_vals, y_vals2, col="red", lwd = 2)
+
+```
+
+```{r}
+break_pointA <- 35
+break_pointB <- 80
+data_c <- data_c %>%
+  mutate(V1_s_before=ifelse(V1_s<break_pointA,V1_s,NA)) %>%
+  mutate(V1_s_afterA=ifelse(V1_s>break_pointA & V1_s<break_pointB ,V1_s-break_pointA,NA)) %>%
+  mutate(V1_s_afterB=ifelse(V1_s>break_pointB,V1_s-break_pointB,NA)) %>%
+  mutate(V4_c_before=ifelse(V1_s<break_pointA,V4_c,NA)) %>%
+  mutate(V4_c_afterA=ifelse(V1_s>break_pointA & V1_s<break_pointB,V4_c,NA)) %>%
+  mutate(V4_c_afterB=ifelse(V1_s>break_pointB,V4_c,NA))
+
+lin_m_modA <- lm(log(V4_c_before) ~ V1_s_before, data=data_c)
+lin_m_modB <- lm(log(V4_c_afterA) ~ V1_s_afterA, data=data_c)
+lin_m_modC <- lm(log(V4_c_afterB) ~ V1_s_afterB, data=data_c)
+
+summary(lin_m_modA)
+summary(lin_m_modB)
+summary(lin_m_modC)
+
+
+
+plot(data_c$V1_s, data_c$logV4_c, main="Modelo de Regresión con Cambio de Pendiente", 
+     xlab="V1_s", ylab="log N(t)")
+
+
+x_vals <- seq(min(data_c$V1_s), max(data_c$V1_s), length.out=100)
+y_valsA <- predict(lin_m_modA, newdata=data.frame(V1_s=x_vals, V1_s_before=ifelse(x_vals < break_pointA, x_vals, NA)))
+y_valsB <- predict(lin_m_modB, newdata=data.frame(V1_s=x_vals, V1_s_afterA=ifelse(x_vals > break_pointA & x_vals < break_pointB, x_vals - break_pointA, NA)))
+y_valsC <- predict(lin_m_modC, newdata=data.frame(V1_s=x_vals, V1_s_afterB=ifelse(x_vals > break_pointB, x_vals-break_pointB, NA)))
+
+lines(x_vals, y_valsA, col="blue", lwd = 2)
+lines(x_vals, y_valsB, col="red", lwd = 2)
+lines(x_vals, y_valsC, col="green", lwd = 2)
+```
+
+```{r}
+N0 <- data_c$V4_c[1]
+lambda <- lin_m3$coefficients[2]
+
+model3 <- nls(data_c$V4_c ~ N0 * exp(lambda*data_c$V1_s)+R,
+             data=data_c,
+             start=list(N0 = N0,lambda = lambda,R=90))
+
+summary(model3)
+
+coef(model3)
+
+plot(data_c $V1_s, data_c$V4_c, main="NLS fit", xlab="time (s)", ylab="Particles per unit time (n/s)")
+lines(data_c$V1_s, predict(model3), col="red")
+```
+
+```{r}
+predictions <- predict(model3)
+rmse <- sqrt(mean((data_c$V4_c - predictions)^2))
+             print(paste("RMSE:",rmse))
+```
+
+```{r}
+N0 <- 1406
+N1 <- 1406
+lambda1 <- -0.04002362
+lambda2 <- -0.03002362
+R <- 50
+
+model3 <- nls(V4_c ~ N0 * exp(lambda1 * V1_s) + N1 * exp(lambda2 * V1_s) + R, 
+              data = data_c, 
+              start = list(N0 = N0, N1 = N1, lambda1 = lambda1, lambda2 = lambda2, R = R))
+
+summary(model3)
+
+coef(model3)
+
+plot(data_c$V1_s, data_c$V4_c, main = "NLS fit", xlab = "time (s)", ylab = "Particles per unit time (n/s)")
+lines(data_c$V1_s, predict(model3), col = "red", lwd=2)
+
+
+```
+
+```{r}
+N0 <- data_c$V4_c[1]
+N1 <- 420
+lambda1 <- lin_m_mod1$coefficients[2]
+lambda2 <- lin_m_mod2$coefficients[2]
+R <- tail(data_c$V4_c, n = 1)
+
+model3 <- nls(data_c$V4_c ~ N0 * exp(lambda1*data_c$V1_s) + N1 * exp(lambda2*data_c$V1_s) + R , data=data_c, start=list(N0=N0, N1=N1, lambda1=lambda1, lambda2=lambda2, R=R), algorithm="port", control= list(minfactor = 1e-10))
+
+summary(model3)
+
+coefficients <- coef(model3)
+
+plot(data_c$V1_s, data_c$V4_c, main="NLS fit", xlab="time (s)", ylab="Particles per unit time (n/s)")
+lines(data_c$V1_s, predict(model3), col="red", lwd=2)
+
+predictions <- predict(model3)
+rmse <- sqrt(mean((data_c$V4_c - predictions)^2))
+             print(paste("RMSE:",rmse))
+             
+             # Cálculo de desviaciones estándar de lambda1 y lambda2
+vcov_matrix3 <- summary(model3)$cov.unscaled
+se_lambda1 <- sqrt(vcov_matrix3["lambda1", "lambda1"])
+se_lambda2 <- sqrt(vcov_matrix3["lambda2", "lambda2"])
+
+# Cálculo de tau y su error
+tau1 <- 1 / -coefficients["lambda1"]
+tau2 <- 1 / -coefficients["lambda2"]
+SD_tau1 <- se_lambda1 / (coefficients["lambda1"]^2)
+SD_tau2 <- se_lambda2 / (coefficients["lambda2"]^2)
+
+# Imprimir resultados
+print(paste("SD Lambda1:", se_lambda1))
+print(paste("Tau1 (1/lambda1):", tau1))
+print(paste("SE(lambda1) / lambda1^2:", SD_tau1))
+
+print(paste("SD Lambda2:", se_lambda2))
+print(paste("Tau2 (1/lambda2):", tau2))
+print(paste("SE(lambda2) / lambda2^2:", SD_tau2))
+```
+
+```{r}
+N0 <- data_c$V4_c[1]
+N1 <- 420
+N2 <- 190
+lambda1 <- lin_m_modA$coefficients[2]
+lambda2 <- lin_m_modB$coefficients[2]
+lambda3 <- lin_m_modC$coefficients[2]
+R <- tail(data_c$V4_c, n = 1)
+
+model4 <- nls(data_c$V4_c ~ N0 * exp(lambda1*data_c$V1_s) + N1 * exp(lambda2*data_c$V1_s) + N2 * exp(lambda3*data_c$V1_s)+ R , data=data_c, start=list(N0=N0, N1=N1, N2=N2, lambda1=lambda1, lambda2=lambda2,lambda3=lambda3, R=R), algorithm="port", control= list(minfactor = 1e-100, maxiter = 5000))
+
+summary(model4)
+
+coef(model4)
+
+plot(data_c$V1_s, data_c$V4_c, main="NLS fit", xlab="time (s)", ylab="Particles per unit time (n/s)")
+lines(data_c$V1_s, predict(model3), col="red")
+
+predictions <- predict(model4)
+rmse <- sqrt(mean((data_c$V4_c - predictions)^2))
+             print(paste("RMSE:",rmse))
+```

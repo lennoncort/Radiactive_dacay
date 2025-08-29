@@ -1,0 +1,8 @@
+"0","N0 <- data_c$V5_c[1]"
+"2","Warning:"
+"2"," Unknown or uninitialised column: `V5_c`.
+"
+"0","N1 <- 906"
+"0","lambda1 <- lin_m_mod1$coefficients[2]"
+"2","Error: object 'lin_m_mod1' not found
+"

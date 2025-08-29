@@ -1,0 +1,3 @@
+"0","ggscatter(data, "
+"0","  x=""V1"", y = ""V5"", "
+"0","  add = ""loess"", conf.int = TRUE)"

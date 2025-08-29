@@ -1,0 +1,13 @@
+"0","#RSME"
+"0","predictions <- predict(model)"
+"0","rmse <- sqrt(mean((data_clean$V2_c - predictions)^2))"
+"2","Warning in data_clean$V2_c - predictions :"
+"2","
+ "
+"2"," longer object length is not a multiple of shorter object length
+"
+"0","             print(paste(""RMSE:"",rmse))"
+"1","[1]"
+"1"," ""RMSE: 415.500465634366"""
+"1","
+"

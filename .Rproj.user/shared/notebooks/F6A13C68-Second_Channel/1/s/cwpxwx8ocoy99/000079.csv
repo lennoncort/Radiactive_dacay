@@ -1,0 +1,7 @@
+"0",""
+"0","result <- data_c %>%"
+"0","  filter(V1_s > break_point) %>%"
+"0","  select(V3_c) # Selecciona solo la columna V3_c"
+"0",""
+"0","# Mostrar el resultado"
+"0","print(result[1])"

@@ -1,0 +1,7 @@
+"0","predictions <- predict(model3)"
+"0","rmse <- sqrt(mean((data_c$V5_c - predictions)^2))"
+"0","             print(paste(""RMSE:"",rmse))"
+"1","[1]"
+"1"," ""RMSE: 19.6968987513873"""
+"1","
+"

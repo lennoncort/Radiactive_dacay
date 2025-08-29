@@ -1,0 +1,186 @@
+---
+title: "Firs Channel"
+author: "Pablo Herrador"
+from: markdown+emoji
+format: 
+  pdf:
+    highlight-style: a11y
+    theme: 
+      light: flatly
+      dark: darkly
+    highlight: pygments
+---
+
+```{r}
+library(tidyverse)
+library(here)
+library(tibble)
+library(ggplot2); 
+library(dplyr); 
+library(knitr); 
+library(ggdist);
+library(scales); 
+library(gridExtra); 
+library(sjPlot); 
+library(gtsummary);
+library(ggpubr);
+
+data <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Reports/Radiactive_Decay/Data/phys500.txt", header=FALSE)
+```
+
+# One Decay Constant
+
+# Linear Fit
+
+```{r}
+ggscatter(data, 
+  x="V1", y = "V2", 
+  add = "loess", conf.int = TRUE)
+
+```
+
+```{r}
+data$V1_s <- (data$V1-5000)/1000
+data$interval <- (data$V1_s[4]-data$V1_s[3])
+data$V2_c <- data$V2/data$interval
+data$logV2_c <- log(data$V2_c)
+
+ggscatter(data, 
+  x="V1_s", y = "V2_c", 
+  add = "loess", conf.int = TRUE)
+
+# Linear Model
+lin_m <- lm(logV2_c ~ V1_s, data=data)
+summary(lin_m)
+#extract coeffs
+coef(lin_m)
+#graph
+plot(data$V1_s, data$logV2_c, main="linear fit log", xlab="time",ylab="log N(t)")
+abline(lin_m, col="blue")
+```
+
+### RMSE
+
+```{r}
+predictions <- predict(lin_m)
+
+rmse <- sqrt(mean(data$V2_c-predictions)^2)
+
+print(paste("RMSE:", rmse))
+```
+
+# Non-linear Least Squares
+
+```{r}
+# Initial Parameters
+N0 <- data$V2_c[1]
+lambda <- lin_m$coefficients[2]
+
+model <- nls(data$V2_c ~ N0 * exp(lambda*data$V1_s),
+             data=data,
+             start=list(N0 = N0,lambda = lambda))
+
+summary(model)
+
+coef(model)
+
+plot(data$V1_s, data$V2_c, main="NLS fit", xlab="time (s)", ylab="Particles per unit time (n/s)")
+lines(data$V1_s, predict(model), col="red")
+```
+
+### RMSE
+
+```{r}
+predictions <- predict(model)
+rmse <- sqrt(mean((data$V2_c - predictions)^2))
+             print(paste("RMSE:",rmse))
+```
+
+# Removing Outliers
+
+```{r}
+interval_size <- 5
+data <- data %>%
+  mutate(interval=floor(V1_s/interval_size))
+
+filter_outliers <- function(df) {
+  mean <- mean(df$V2_c)
+  sd <- sd(df$V2_c)
+  df_filtered <- df %>% filter(V2_c > (mean-sd))
+  return(df_filtered)
+}
+ data_clean <- data %>%
+   group_by(interval) %>%
+   group_modify(~ filter_outliers(.x))
+
+ plot(data_clean$V1_s, data_clean$V2_c, main="NLS fit", xlab="time (s)", ylab="Particles per unit time (n/s)")
+```
+
+## Linear Fit and RSME
+
+```{r}
+# Linear Model
+lin_m <- lm(logV2_c ~ V1_s, data=data_clean)
+summary(lin_m)
+#extract coeffs
+coef(lin_m)
+#graph
+plot(data_clean$V1_s, data_clean$logV2_c, main="linear fit log", xlab="time",ylab="log N(t)")
+abline(lin_m, col="blue")
+#RSME
+predictions <- predict(model)
+rmse <- sqrt(mean((data_clean$V2_c - predictions)^2))
+             print(paste("RMSE:",rmse))
+```
+
+## Non Linear Fit
+
+```{r}
+N0 <- data_clean$V2_c[1]
+lambda <- lin_m$coefficients[2]
+R <- tail(data_clean$V2_c, n = 1)
+
+model <- nls(data_clean$V2_c ~ N0 * exp(lambda*data_clean$V1_s) + R,
+             data=data_clean,
+             start=list(N0 = N0,lambda = lambda,R=R))
+
+summary(model)
+
+coef(model)
+
+plot(data_clean$V1_s, data_clean$V2_c, main="NLS fit", xlab="time (s)", ylab="Particles per unit time (n/s)")
+lines(data_clean$V1_s, predict(model), col="red")
+
+predictions <- predict(model)
+rmse <- sqrt(mean((data_clean$V2_c - predictions)^2))
+             print(paste("RMSE:",rmse))
+             
+tau <- 1/-coef(model)["lambda"]
+vcov_matrix <- summary(model)$cov.unscaled
+se_lambda <- sqrt(vcov_matrix["lambda", "lambda"])
+SD_tau <- se_lambda / (lambda^2)
+
+print(paste("SD Lambda:", se_lambda))
+print(paste("Tau (1/lambda):", tau))
+print(paste("SE(lambda) / lambda^2:", SD_tau))
+
+```
+
+# Multiple Decay Constants
+
+```{r}
+# Initial Parameters
+# N0 <- data$V2_c[1]
+# N1 <- 1236
+# lambda1 <- lin_m1$coefficients[2]
+# lambda2 <- lin_m1$coefficients[2]
+
+# model1 <- nls(data$V2_c ~ N0 * exp(lambda1*data$V1_s) + N1 * exp(lambda2*data$V1_s), data=data, start=list(N0=N0, N1=N1, lambda1=lambda1, lambda2=lambda2))
+
+# summary(model1)
+
+# coef(model1)
+
+# plot(data$V1_s, data$V2_c, main="NLS fit", xlab="time (s)", ylab="Particles per unit time (n/s)")
+# lines(data$V1_s, predict(model1), col="red")
+```

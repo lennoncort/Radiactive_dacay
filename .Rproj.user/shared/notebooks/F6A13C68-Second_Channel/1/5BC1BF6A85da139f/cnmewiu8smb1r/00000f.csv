@@ -1,0 +1,6 @@
+"0","# Initial Parameters"
+"0","N0 <- data_c$V3_c[1]"
+"0","N1 <- 72"
+"0","lambda1 <- lin_$coefficients[2]"
+"2","Error: objeto 'lin_' no encontrado
+"

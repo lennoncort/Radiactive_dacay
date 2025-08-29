@@ -1,0 +1,7 @@
+"0",""
+"0",""
+"0","x_vals <- seq(min(data_c$V1_s), max(data_c$V1_s), length.out=100)"
+"0","y_vals <- predict(lin_m_mod2, newdata=data.frame(V1_s=x_vals, V1_s_after=ifelse(x_vals > break_point, x_vals - break_point, NA)))"
+"0","y_vals2 <- predict(lin_m_mod1, newdata=data.frame(V1_s=x_vals, V1_s_before=ifelse(x_vals < break_point, x_vals, NA)))"
+"0",""
+"0","lines(x_vals, y_vals, col=""blue"", lwd = 2)"

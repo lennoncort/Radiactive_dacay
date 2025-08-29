@@ -1,0 +1,8 @@
+"0","data$V1_s <- (data$V1-5000)/1000"
+"0","data$interval <- (data$V1_s[4]-data$V1_s[3])"
+"0","data$V2_c <- data$V2/data$interval"
+"0","data$logV2_c <- log(data$V2_c)"
+"0",""
+"0","ggscatter(data, "
+"0","  x=""V1_s"", y = ""V2_c"", "
+"0","  add = ""loess"", conf.int = TRUE)"

@@ -1,0 +1,17 @@
+"0","N0 <- data_c$V4_c[1]"
+"0","N1 <- 420"
+"0","N2 <- 190"
+"0","lambda1 <- lin_m_modA$coefficients[2]"
+"0","lambda2 <- lin_m_modB$coefficients[2]"
+"0","lambda3 <- lin_m_modC$coefficients[2]"
+"0","R <- tail(data_c$V4_c, n = 1)"
+"0",""
+"0","model4 <- nls(data_c$V4_c ~ N0 * exp(lambda1*data_c$V1_s) + N1 * exp(lambda2*data_c$V1_s) + N2 * exp(lambda3*data_c$V1_s)+ R , data=data_c, start=list(N0=N0, N1=N1, N2=N2, lambda1=lambda1, lambda2=lambda2,lambda3=lambda3, R=R), algorithm=""port"", control= list(minfactor = 1e-100, maxiter = 5000))"
+"2","Aviso en nls_port_fit(m, start, lower, upper, control, trace, give.v = TRUE) :"
+"2","
+ "
+"2"," unrecognized control elements named minfactor ignored
+"
+"2","Error en nls(data_c$V4_c ~ N0 * exp(lambda1 * data_c$V1_s) + N1 * exp(lambda2 * : 
+  Convergence failure: function evaluation limit reached without convergence (9)
+"

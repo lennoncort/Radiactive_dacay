@@ -1,0 +1,170 @@
+---
+title: "Second Channel"
+author: "Pablo Herrador"
+from: markdown+emoji
+format: 
+  pdf:
+    highlight-style: a11y
+    theme: 
+      light: flatly
+      dark: darkly
+    highlight: pygments
+---
+
+```{r}
+library(tidyverse);
+library(here);
+library(tibble);
+library(ggplot2); 
+library(dplyr); 
+library(knitr); 
+library(ggdist);
+library(scales); 
+library(gridExtra); 
+library(sjPlot); 
+library(gtsummary);
+library(ggpubr);
+
+data <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Reports/Radiactive_Decay/Data/phys500.txt", header=FALSE)
+```
+
+# One Decay Constant
+
+# Linear Fit
+
+```{r}
+ggscatter(data, 
+  x="V1", y = "V3", 
+  add = "loess", conf.int = TRUE)
+```
+
+```{r}
+data_c <- data[data$V1 <= 80000,]
+data_c$V1_s <- (data_c$V1 -5000)/1000
+data_c$interval <- (data_c$V1_s[4]-data_c$V1_s[3])
+data_c$V3_c <- data_c$V3/data_c$interval
+data_c$logV3_c <- log(data_c$V3_c)
+
+ggscatter(data_c, 
+  x="V1_s", y = "V3_c", 
+  add = "loess", conf.int = TRUE)
+
+# Linear Model
+lin_m2 <- lm(logV3_c ~ V1_s, data=data_c)
+summary(lin_m2)
+#extract coeffs
+coef(lin_m2)
+#graph
+plot(data_c$V1_s, data_c$logV3_c, main="linear fit log", xlab="time",ylab="log N(t)")
+abline(lin_m2, col="blue")
+```
+
+### RMSE
+
+```{r}
+predictions <- predict(lin_m2)
+
+rmse <- sqrt(mean(data_c$V3_c-predictions)^2)
+
+print(paste("RMSE:", rmse))
+```
+
+```{r}
+break_point <- 30
+data_c <- data_c %>%
+  mutate(V1_s_after=ifelse(V1_s>break_point,V1_s-break_point,NA)) %>%
+  mutate(V1_s_before=ifelse(V1_s<break_point,V1_s,NA)) %>%
+  mutate(V3_c_after=ifelse(V1_s>break_point,V3_c,NA))
+lin_m_modA <- lm(logV3_c ~ V1_s_before, data=data_c)
+lin_m_modB <- lm(log(V3_c_after) ~ V1_s_after, data=data_c)
+
+summary(lin_m_modA)
+summary(lin_m_modB)
+
+
+
+plot(data_c$V1_s, data_c$logV3_c, main="Modelo de Regresión con Cambio de Pendiente", 
+     xlab="V1_s", ylab="log N(t)")
+
+
+x_vals <- seq(min(data_c$V1_s), max(data_c$V1_s), length.out=100)
+y_vals <- predict(lin_m_modB, newdata=data.frame(V1_s=x_vals, V1_s_after=ifelse(x_vals > break_point, x_vals - break_point, NA)))
+y_vals2 <- predict(lin_m_modA, newdata=data.frame(V1_s=x_vals, V1_s_before=ifelse(x_vals < break_point, x_vals, NA)))
+
+lines(x_vals, y_vals, col="blue")
+lines(x_vals, y_vals2, col="red")
+
+result <- data_c %>%
+  filter(V1_s > break_point) %>%
+  select(V3_c) # Selecciona solo la columna V3_c
+
+# Mostrar el resultado
+print(result[1])
+
+
+```
+
+# Non-linear Least Squares
+
+```{r}
+# Initial Parameters
+N0 <- data_c$V3_c[1]
+lambda <- lin_m2$coefficients[2]
+R <- tail(data_c$V3_c, n = 1)
+
+model2 <- nls(data_c$V3_c ~ N0 * exp(lambda*data_c$V1_s)+R,
+             data=data_c,
+             start=list(N0 = N0,lambda = lambda,R=R))
+
+summary(model2)
+
+coef(model2)
+
+plot(data_c $V1_s, data_c$V3_c, main="NLS fit", xlab="time (s)", ylab="Particles per unit time (n/s)")
+lines(data_c$V1_s, predict(model2), col="red")
+
+predictions <- predict(model2)
+rmse <- sqrt(mean((data_c$V3_c - predictions)^2))
+             print(paste("RMSE:",rmse))
+
+tau2 <- 1/-coef(model2)["lambda"]
+vcov_matrix2 <- summary(model2)$cov.unscaled
+se_lambda2 <- sqrt(vcov_matrix2["lambda", "lambda"])
+SD_tau2 <- se_lambda2 / (lambda^2)
+
+print(paste("SD Lambda:", se_lambda2))
+print(paste("Tau (1/lambda):", tau2))
+print(paste("SE(lambda) / lambda^2:", SD_tau2))
+```
+
+### RMSE
+
+```{r}
+predictions <- predict(model2)
+rmse <- sqrt(mean((data_c$V3_c - predictions)^2))
+             print(paste("RMSE:",rmse))
+```
+
+# Multiple Decay Constants
+
+```{r}
+# Initial Parameters
+N0 <- data_c$V3_c[1]
+N1 <- 72
+lambda1 <- lin_$coefficients[2]
+lambda2 <- lin_m_modB$coefficients[2]
+R <- tail(data_c$V3_c, n = 1)
+
+model3 <- nls(data_c$V3_c ~ N0 * exp(lambda1*data_c$V1_s) + N1 * exp(lambda2*data_c$V1_s) + R , data=data_c, start=list(N0=N0, N1=N1, lambda1=lambda1, lambda2=lambda2, R=R))
+
+summary(model3)
+
+coef(model3)
+
+plot(data_c$V1_s, data_c$V3_c, main="NLS fit", xlab="time (s)", ylab="Particles per unit time (n/s)")
+lines(data_c$V1_s, predict(model3), col="red")
+
+predictions <- predict(model3)
+rmse <- sqrt(mean((data_c$V3_c - predictions)^2))
+             print(paste("RMSE:",rmse))
+```

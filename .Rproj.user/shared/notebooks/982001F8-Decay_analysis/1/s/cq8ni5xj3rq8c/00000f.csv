@@ -1,0 +1,1 @@
+"0","ggscatter(datos1_5K,    x=""X1000"", y = ""X1620"",    add = ""loess"", conf.int = TRUE)"

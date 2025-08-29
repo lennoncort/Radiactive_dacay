@@ -1,0 +1,195 @@
+---
+title: "Decay"
+author: "Pablo, Gwen"
+format: html
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(here)
+library(tibble)
+library(ggplot2); 
+library(dplyr); 
+library(knitr); 
+library(ggdist);
+library(scales); 
+library(gridExtra); 
+library(sjPlot); 
+library(gtsummary);
+library(ggpubr)
+
+datos14K <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Reports/Radiactive_Decay/phys.txt", header = TRUE)
+#datos14K <- datos[-1, ]
+
+
+```
+
+#14k t
+
+```{r}
+summary(datos14K)
+```
+
+```{r}
+ggscatter(datos14K, 
+  x="X46000", y = "X58600", 
+  add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos14K, 
+  x="X46000", y = "X6644", 
+  add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos14K, 
+  x="X46000", y = "X40519", 
+  add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos14K, 
+  x="X46000", y = "X86668", 
+  add = "loess", conf.int = TRUE)
+```
+
+10K t
+
+```{r}
+datos10K <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Reports/Radiactive_Decay/Data/phys10000.txt", header = TRUE)
+```
+
+```{r}
+summary(datos10K)
+```
+
+```{r}
+ggscatter(datos10K,    x="X17900", y = "X26182",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos10K,    x="X17900", y = "X4520",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos10K,    x="X17900", y = "X24445",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos10K,    x="X17900", y = "X45253",    add = "loess", conf.int = TRUE)
+
+```
+
+5k
+
+```{r}
+datos5K <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Reports/Radiactive_Decay/Data/phys5000.txt", header = TRUE)
+```
+
+```{r}
+summary(datos5K)
+```
+
+```{r}
+ggscatter(datos5K,    x="X55400", y = "X4541",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos5K,    x="X55400", y = "X173",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos5K,    x="X55400", y = "X1497",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos5K,    x="X55400", y = "X4454",    add = "loess", conf.int = TRUE) 
+```
+
+1.5K
+
+```{r}
+datos1_5K <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Reports/Radiactive_Decay/Data/phys1500.txt", header = TRUE)
+```
+
+```{r}
+summary(datos1_5K)
+```
+
+```{r}
+ggscatter(datos1_5K,    x="X1000", y = "X1620",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos1_5K,    x="X1000", y = "X416",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos1_5K,    x="X1000", y = "X1961",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos1_5K,    x="X1000", y = "X3101",    add = "loess", conf.int = TRUE) 
+```
+
+500
+
+```{r}
+datos500 <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Reports/Radiactive_Decay/Data/phys500.txt", header = TRUE)
+```
+
+```{r}
+summary(datos500)
+```
+
+```{r}
+ggscatter(datos500,    x="X4500", y = "X7041",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos500,    x="X4500", y = "X1639",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos500,    x="X4500", y = "X8112",    add = "loess", conf.int = TRUE)
+```
+
+```{r}
+ggscatter(datos500,    x="X4500", y = "X13354",    add = "loess", conf.int = TRUE) 
+```
+
+100t
+
+```{r}
+datos100 <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Reports/Radiactive_Decay/Data/phys100.txt", header = TRUE)
+```
+
+```{r}
+summary(datos100)
+```
+
+```{r}
+ggscatter(datos100,    x="X100", y = "X161",    add = "loess", conf.int = TRUE)
+cor(datos100$X100, datos100$X161, 
+    use="pairwise.complete.obs")
+```
+
+```{r}
+ggscatter(datos100,    x="X100", y = "X38",    add = "loess", conf.int = TRUE)
+cor(datos100$X100, datos100$X38, 
+    use="pairwise.complete.obs")
+```
+
+```{r}
+ggscatter(datos100,    x="X100", y = "X192",    add = "loess", conf.int = TRUE)
+cor(datos100$X100, datos100$X192, 
+    use="pairwise.complete.obs")
+```
+
+```{r}
+ggscatter(datos100,    x="X100", y = "X297",    add = "loess", conf.int = TRUE)
+cor(datos100$X100, datos100$X297, 
+    use="pairwise.complete.obs")
+```
